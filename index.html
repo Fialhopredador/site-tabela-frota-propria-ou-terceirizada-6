@@ -1,0 +1,1917 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel de Decisão Estratégica de Transporte</title>
+  <style>
+    :root{
+      --bg:#eef3ed;
+      --surface:#ffffff;
+      --surface-2:#f5f8f3;
+      --text:#1d2a20;
+      --muted:#68756a;
+      --border:#d8e1d6;
+      --primary:#556b2f;
+      --primary-2:#6f8b3d;
+      --own:#3f6b45;
+      --third:#7b6b2d;
+      --success:#2f6b3f;
+      --success-bg:#e8f2e8;
+      --warning:#75651f;
+      --warning-bg:#f6f2df;
+      --danger:#a63d35;
+      --danger-bg:#f8e8e6;
+      --shadow:0 10px 28px rgba(48,70,48,.09);
+      --radius:16px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      background:var(--bg);
+      color:var(--text);
+      font-family:Inter,Segoe UI,Arial,sans-serif;
+      line-height:1.45;
+    }
+    button,input,select{font:inherit}
+    button{cursor:pointer}
+    .shell{min-height:100vh}
+    .topbar{
+      background:linear-gradient(135deg,#34451f 0%,#556b2f 55%,#718d42 100%);
+      color:#fff;
+      padding:24px 28px 74px;
+    }
+    .topbar-inner{
+      max-width:1440px;
+      margin:0 auto;
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:24px;
+    }
+    .brand{
+      display:flex;
+      gap:14px;
+      align-items:flex-start;
+    }
+    .brand-mark{
+      width:48px;height:48px;border-radius:14px;
+      background:rgba(255,255,255,.15);
+      display:grid;place-items:center;
+      border:1px solid rgba(255,255,255,.28);
+      flex:0 0 auto;
+    }
+    .brand h1{font-size:24px;margin:0 0 5px;font-weight:700;letter-spacing:-.02em}
+    .brand p{margin:0;color:rgba(255,255,255,.8);font-size:14px}
+    .header-status{
+      display:flex;align-items:center;gap:8px;
+      background:rgba(255,255,255,.13);
+      padding:9px 12px;border-radius:999px;
+      border:1px solid rgba(255,255,255,.2);
+      font-size:13px;white-space:nowrap;
+    }
+    .status-dot{width:8px;height:8px;border-radius:50%;background:#6ee7a8}
+    .main{
+      max-width:1440px;
+      margin:-52px auto 0;
+      padding:0 24px 42px;
+    }
+    .toolbar{
+      background:var(--surface);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:16px;
+      display:flex;align-items:center;justify-content:space-between;gap:12px;
+      flex-wrap:wrap;
+    }
+    .toolbar-left,.toolbar-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .field-inline{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+    .field-inline label{font-size:13px;color:var(--muted);font-weight:600}
+    select,input[type="number"],input[type="text"]{
+      border:1px solid var(--border);
+      background:#fff;
+      color:var(--text);
+      border-radius:10px;
+      padding:9px 10px;
+      outline:none;
+    }
+    select:focus,input:focus{border-color:var(--primary-2);box-shadow:0 0 0 3px rgba(85,107,47,.15)}
+    .btn{
+      border:1px solid var(--border);
+      background:#fff;color:var(--text);
+      border-radius:10px;padding:9px 12px;
+      display:inline-flex;align-items:center;gap:7px;
+      font-size:13px;font-weight:600;
+    }
+    .btn:hover{background:var(--surface-2)}
+    .btn-primary{background:var(--primary);border-color:var(--primary);color:#fff}
+    .btn-primary:hover{background:#465a26}
+    .btn-danger{color:var(--danger)}
+    .notice{
+      margin-top:14px;
+      border:1px solid #efd49b;
+      background:#fff9eb;
+      color:#76501a;
+      border-radius:12px;
+      padding:11px 13px;
+      font-size:13px;
+      display:flex;gap:9px;align-items:flex-start;
+    }
+    .tabs{
+      margin-top:16px;
+      display:flex;gap:8px;flex-wrap:wrap;
+    }
+    .tab{
+      border:1px solid var(--border);
+      background:var(--surface);
+      color:var(--muted);
+      padding:10px 14px;border-radius:10px;
+      font-weight:650;font-size:14px;
+    }
+    .tab.active{background:var(--primary);border-color:var(--primary);color:#fff}
+    .tab-panel{display:none;margin-top:16px}
+    .tab-panel.active{display:block}
+    .kpi-grid{
+      display:grid;
+      grid-template-columns:repeat(5,minmax(0,1fr));
+      gap:14px;
+    }
+    .card{
+      background:var(--surface);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:0 6px 18px rgba(26,39,63,.05);
+    }
+    .kpi{padding:17px}
+    .kpi-label{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+    .kpi-value{font-size:23px;font-weight:750;margin-top:8px;letter-spacing:-.025em}
+    .kpi-foot{font-size:12px;color:var(--muted);margin-top:6px}
+    .kpi-accent{border-top:4px solid var(--primary)}
+    .kpi-own{border-top:4px solid var(--own)}
+    .kpi-third{border-top:4px solid var(--third)}
+    .kpi-success{border-top:4px solid var(--success)}
+    .grid-2{
+      display:grid;
+      grid-template-columns:minmax(0,1.55fr) minmax(320px,.8fr);
+      gap:16px;margin-top:16px;
+    }
+    .section-card{padding:18px}
+    .section-head{
+      display:flex;justify-content:space-between;align-items:center;gap:12px;
+      margin-bottom:14px;flex-wrap:wrap;
+    }
+    .section-title{font-size:16px;font-weight:750;margin:0}
+    .section-subtitle{font-size:12px;color:var(--muted);margin:3px 0 0}
+    .legend{display:flex;gap:14px;align-items:center;font-size:12px;color:var(--muted)}
+    .legend-item{display:flex;gap:6px;align-items:center}
+    .legend-dot{width:10px;height:10px;border-radius:3px}
+    .chart-wrap{height:315px;position:relative}
+    #costChart{width:100%;height:100%;display:block}
+    .recommendation-box{
+      padding:16px;border-radius:14px;
+      background:linear-gradient(180deg,#eef4e9,#f8faf6);
+      border:1px solid #ced9c6;
+    }
+    .recommendation-box h3{margin:0 0 8px;font-size:15px}
+    .recommendation-main{font-size:20px;font-weight:760;color:var(--primary);margin-bottom:8px}
+    .recommendation-text{font-size:13px;color:#566257}
+    .month-groups{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+    .month-group{
+      background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px;
+    }
+    .month-group strong{display:block;font-size:12px;margin-bottom:6px}
+    .month-list{font-size:12px;color:var(--muted)}
+    .table-card{margin-top:16px;overflow:hidden}
+    .table-head{padding:17px 18px;border-bottom:1px solid var(--border)}
+    .table-scroller{overflow:auto}
+    table{width:100%;border-collapse:collapse;white-space:nowrap}
+    th,td{padding:12px 13px;border-bottom:1px solid var(--border);font-size:13px;text-align:right}
+    th{
+      background:#f8fafc;color:#536174;font-size:11px;text-transform:uppercase;
+      letter-spacing:.04em;font-weight:750;position:sticky;top:0;z-index:1;
+    }
+    th:first-child,td:first-child{text-align:left}
+    tbody tr{transition:.15s;background:#fff}
+    tbody tr:hover{background:#f7fbff}
+    tbody tr.selected{background:#edf6ff}
+    .badge{
+      display:inline-flex;align-items:center;justify-content:center;
+      padding:5px 9px;border-radius:999px;font-size:11px;font-weight:750;
+    }
+    .badge-own{background:#e7f5f2;color:#12695f}
+    .badge-third{background:#fff1df;color:#8b4f0a}
+    .badge-neutral{background:#eef2f6;color:#536174}
+    .detail-grid{
+      display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px;
+    }
+    .cost-panel{padding:16px}
+    .cost-panel.own{border-top:4px solid var(--own)}
+    .cost-panel.third{border-top:4px solid var(--third)}
+    .cost-panel-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+    .cost-panel-title h3{font-size:15px;margin:0}
+    .cost-list{list-style:none;margin:0;padding:0}
+    .cost-list li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px dashed var(--border);font-size:13px}
+    .cost-list li:last-child{border-bottom:0;padding-top:12px;font-weight:800;font-size:15px}
+    .formula{color:var(--muted);font-size:11px;margin-top:2px}
+    .editable-table input{width:112px;text-align:right;padding:7px 8px}
+    .editable-table input.percent{width:90px}
+    .params-grid{
+      display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;
+    }
+    .param-group{padding:17px}
+    .param-group h3{font-size:15px;margin:0 0 13px}
+    .param-row{display:grid;grid-template-columns:1fr 130px;gap:12px;align-items:center;margin:10px 0}
+    .param-row label{font-size:13px;color:#4e5b6d}
+    .param-row input{width:100%;text-align:right}
+    .help{font-size:11px;color:var(--muted);margin-top:4px}
+    .footer-note{
+      margin-top:16px;color:var(--muted);font-size:12px;text-align:center;
+    }
+    .comparison-meter{margin-top:12px}
+    .meter-label{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px}
+    .meter{height:10px;background:#e3e9df;border-radius:999px;overflow:hidden}
+    .meter > span{display:block;height:100%;border-radius:999px;background:var(--primary);width:0}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    .empty{color:var(--muted);text-align:center;padding:30px}
+    @media(max-width:1180px){
+      .kpi-grid{grid-template-columns:repeat(3,1fr)}
+      .params-grid{grid-template-columns:repeat(2,1fr)}
+    }
+    @media(max-width:880px){
+      .grid-2,.detail-grid{grid-template-columns:1fr}
+      .kpi-grid{grid-template-columns:repeat(2,1fr)}
+      .topbar-inner{flex-direction:column}
+      .header-status{align-self:flex-start}
+    }
+    @media(max-width:620px){
+      .topbar{padding:20px 16px 70px}
+      .main{padding:0 12px 28px}
+      .brand h1{font-size:20px}
+      .toolbar{padding:12px}
+      .toolbar-left,.toolbar-right{width:100%}
+      .toolbar-right .btn{flex:1;justify-content:center}
+      .kpi-grid{grid-template-columns:1fr}
+      .params-grid{grid-template-columns:1fr}
+      .month-groups{grid-template-columns:1fr}
+      .param-row{grid-template-columns:1fr}
+      .param-row input{width:100%}
+    }
+    @media print{
+      body{background:#fff}
+      .topbar{padding:18px 20px;background:#556b2f!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+      .main{margin:0;padding:12px}
+      .toolbar,.tabs,.notice,.footer-note{display:none!important}
+      .tab-panel{display:block!important}
+      #panel-demand,#panel-params{display:none!important}
+      .card{box-shadow:none;break-inside:avoid}
+      .table-scroller{overflow:visible}
+      th{position:static}
+      .chart-wrap{height:240px}
+    }
+  
+/* ===== Gestão de rotas, transportadoras e frota ===== */
+.management-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1.4fr);gap:16px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.form-grid .full{grid-column:1/-1}
+.form-field{display:flex;flex-direction:column;gap:6px}
+.form-field label{font-size:12px;font-weight:700;color:var(--muted)}
+.form-field input,.form-field select{width:100%}
+.form-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.data-list{display:grid;gap:10px}
+.data-item{border:1px solid var(--border);border-radius:12px;padding:13px;background:#fff;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.data-item-main{min-width:0}
+.data-item-title{font-weight:750;font-size:14px}
+.data-item-meta{font-size:12px;color:var(--muted);margin-top:3px}
+.data-item-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.small-btn{padding:7px 9px;font-size:12px}
+.route-compare{display:grid;gap:12px}
+.route-result{border:1px solid var(--border);border-radius:13px;padding:14px;background:linear-gradient(180deg,#fff,#f9fbfd)}
+.route-result.best{border-color:#a9d9c4;background:#f1fbf5}
+.route-result-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.route-result-title{font-weight:800}
+.route-result-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.route-metric{background:#f7f9fc;border-radius:10px;padding:10px}
+.route-metric-label{font-size:10px;color:var(--muted);text-transform:uppercase;font-weight:750}
+.route-metric-value{font-size:15px;font-weight:750;margin-top:3px}
+.route-table td,.route-table th{text-align:right}
+.route-table td:first-child,.route-table th:first-child{text-align:left}
+.status-active{background:var(--success-bg);color:var(--success)}
+.status-inactive{background:#eef2f6;color:#536174}
+.toast{position:fixed;right:20px;bottom:20px;background:#172033;color:#fff;padding:12px 15px;border-radius:11px;box-shadow:var(--shadow);font-size:13px;z-index:20;opacity:0;transform:translateY(10px);pointer-events:none;transition:.2s}
+.toast.show{opacity:1;transform:none}
+.route-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+@media(max-width:980px){.management-grid{grid-template-columns:1fr}.route-result-grid{grid-template-columns:repeat(2,1fr)}.route-summary{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:620px){.form-grid{grid-template-columns:1fr}.route-result-grid,.route-summary{grid-template-columns:1fr}.data-item{align-items:flex-start;flex-direction:column}.data-item-actions{justify-content:flex-start}}
+
+/* ===== Importação Excel ===== */
+.import-overlay{position:fixed;inset:0;background:rgba(18,28,20,.58);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.import-overlay.open{display:flex}
+.import-dialog{width:min(760px,100%);max-height:90vh;overflow:auto;background:var(--surface);border:1px solid var(--border);border-radius:18px;box-shadow:0 24px 70px rgba(18,28,20,.24)}
+.import-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:20px;border-bottom:1px solid var(--border)}
+.import-head h2{margin:0;font-size:19px}
+.import-body{padding:20px}
+.import-drop{border:2px dashed #b9c6b5;border-radius:14px;padding:22px;text-align:center;background:#f8faf6}
+.import-drop.drag{border-color:var(--primary);background:#eef4e9}
+.import-file-name{font-weight:750;margin-top:8px}
+.import-preview{margin-top:16px;display:grid;gap:12px}
+.import-box{border:1px solid var(--border);border-radius:12px;padding:13px;background:#fff}
+.import-box h3{font-size:14px;margin:0 0 7px}
+.import-list{font-size:12px;color:var(--muted);margin:0;padding-left:18px}
+.import-actions{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap;padding:16px 20px;border-top:1px solid var(--border)}
+.import-status{font-size:13px;color:var(--muted);margin-top:10px}
+.import-status.error{color:var(--danger)}
+.import-status.success{color:var(--success)}
+.check-row{display:flex;gap:9px;align-items:flex-start;margin:8px 0;font-size:13px}
+.check-row input{margin-top:3px}
+.file-chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--border);background:var(--surface-2);padding:7px 10px;border-radius:999px;font-size:12px;color:var(--muted)}
+@media(max-width:620px){.import-dialog{max-height:94vh}.import-head,.import-body{padding:15px}.import-actions{padding:13px 15px}.import-actions .btn{flex:1;justify-content:center}}
+
+  </style>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+            <path d="M3 7h11v9H3zM14 10h3.2l2.8 3v3h-6z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            <circle cx="7" cy="18" r="2" stroke="currentColor" stroke-width="1.8"/>
+            <circle cx="17" cy="18" r="2" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M5 4h7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Painel de Decisão Estratégica de Transporte</h1>
+          <p>Comparação automática entre frota própria e transportadora terceirizada</p>
+        </div>
+      </div>
+      <div class="header-status"><span class="status-dot"></span> Cálculos e rotas atualizados automaticamente</div>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="toolbar" aria-label="Controles do painel">
+      <div class="toolbar-left">
+        <div class="field-inline">
+          <label for="calcMode">Regra para km excedente:</label>
+          <select id="calcMode">
+            <option value="spreadsheet">Conforme a planilha enviada</option>
+            <option value="statement">Leitura literal do enunciado</option>
+          </select>
+        </div>
+        <div class="field-inline">
+          <label for="precision">Casas exibidas:</label>
+          <select id="precision">
+            <option value="2">2</option>
+            <option value="3" selected>3</option>
+            <option value="4">4</option>
+            <option value="6">6</option>
+          </select>
+        </div>
+      </div>
+      <div class="toolbar-right">
+        <button class="btn btn-primary" id="recalcBtn" type="button">↻ Recalcular</button>
+        <button class="btn" id="importExcelBtn" type="button">⇧ Importar Excel</button>
+        <input class="sr-only" id="excelFile" type="file" accept=".xlsx,.xlsm,.csv,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" />
+        <button class="btn" id="exportCsvBtn" type="button">⇩ Exportar CSV</button>
+        <button class="btn" id="exportJsonBtn" type="button">⇩ Salvar cenário</button>
+        <button class="btn" id="importJsonBtn" type="button">⇧ Abrir cenário</button>
+        <input class="sr-only" id="jsonFile" type="file" accept=".json,application/json" />
+        <button class="btn" id="printBtn" type="button">▣ Imprimir</button>
+        <button class="btn btn-danger" id="resetBtn" type="button">Restaurar</button>
+      </div>
+    </section>
+
+    <div class="notice" id="modeNotice" role="note">
+      <strong>Observação:</strong>
+      <span>No modo “Conforme a planilha enviada”, o custo de R$ 2,10 é aplicado a todos os quilômetros e os quilômetros acima de 4.800 recebem também o custo emergencial de R$ 5,00. Troque o modo para comparar com a leitura literal do enunciado.</span>
+    </div>
+
+    <nav class="tabs" aria-label="Seções do painel">
+      <button class="tab active" data-tab="overview" type="button">Visão geral</button>
+      <button class="tab" data-tab="routes" type="button">Comparador de rotas</button>
+      <button class="tab" data-tab="fleet" type="button">Frota</button>
+      <button class="tab" data-tab="carriers" type="button">Transportadoras</button>
+      <button class="tab" data-tab="demand" type="button">Demanda mensal</button>
+      <button class="tab" data-tab="params" type="button">Parâmetros</button>
+    </nav>
+
+    <section class="tab-panel active" id="panel-overview">
+      <div class="kpi-grid">
+        <article class="card kpi kpi-accent">
+          <div class="kpi-label">Melhor custo anual</div>
+          <div class="kpi-value" id="kpiBest">—</div>
+          <div class="kpi-foot">Escolhendo a opção mais barata em cada mês</div>
+        </article>
+        <article class="card kpi kpi-own">
+          <div class="kpi-label">Frota própria anual</div>
+          <div class="kpi-value" id="kpiOwn">—</div>
+          <div class="kpi-foot" id="kpiOwnDiff">—</div>
+        </article>
+        <article class="card kpi kpi-third">
+          <div class="kpi-label">Terceirizada anual</div>
+          <div class="kpi-value" id="kpiThird">—</div>
+          <div class="kpi-foot" id="kpiThirdDiff">—</div>
+        </article>
+        <article class="card kpi kpi-success">
+          <div class="kpi-label">Economia acumulada</div>
+          <div class="kpi-value" id="kpiSavings">—</div>
+          <div class="kpi-foot">Soma da economia mensal contra a alternativa</div>
+        </article>
+        <article class="card kpi">
+          <div class="kpi-label">Distribuição recomendada</div>
+          <div class="kpi-value" id="kpiMonths">—</div>
+          <div class="kpi-foot">Quantidade de meses por modalidade</div>
+        </article>
+      </div>
+
+      <div class="grid-2">
+        <article class="card section-card">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">Comparação mensal de custos</h2>
+              <p class="section-subtitle">Os cálculos utilizam precisão integral; apenas a visualização segue as casas selecionadas.</p>
+            </div>
+            <div class="legend" aria-label="Legenda do gráfico">
+              <span class="legend-item"><span class="legend-dot" style="background:var(--own)"></span>Frota própria</span>
+              <span class="legend-item"><span class="legend-dot" style="background:var(--third)"></span>Terceirizada</span>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="costChart" aria-label="Gráfico de custos mensais" role="img"></canvas>
+          </div>
+        </article>
+
+        <aside class="card section-card">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">Recomendação automática</h2>
+              <p class="section-subtitle">Estratégia anual com menor custo calculado</p>
+            </div>
+          </div>
+          <div class="recommendation-box" aria-live="polite">
+            <h3>Estratégia indicada</h3>
+            <div class="recommendation-main" id="recommendationMain">—</div>
+            <div class="recommendation-text" id="recommendationText">—</div>
+            <div class="month-groups">
+              <div class="month-group">
+                <strong style="color:var(--own)">Frota própria</strong>
+                <div class="month-list" id="ownMonths">—</div>
+              </div>
+              <div class="month-group">
+                <strong style="color:var(--third)">Terceirizada</strong>
+                <div class="month-list" id="thirdMonths">—</div>
+              </div>
+            </div>
+            <div class="comparison-meter">
+              <div class="meter-label"><span>Economia sobre a modalidade anual mais cara</span><strong id="meterValue">—</strong></div>
+              <div class="meter"><span id="meterBar"></span></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <article class="card table-card">
+        <div class="table-head">
+          <h2 class="section-title">Resultado por mês</h2>
+          <p class="section-subtitle">Clique em um mês para visualizar a composição detalhada dos custos.</p>
+        </div>
+        <div class="table-scroller">
+          <table id="resultTable">
+            <thead>
+              <tr>
+                <th>Mês</th>
+                <th>Quilômetros</th>
+                <th>Entregas</th>
+                <th>Urgentes</th>
+                <th>Frota própria</th>
+                <th>Terceirizada</th>
+                <th>Melhor opção</th>
+                <th>Economia</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </article>
+
+      <div class="detail-grid" id="detailGrid">
+        <article class="card cost-panel own">
+          <div class="cost-panel-title">
+            <h3>Frota própria — <span id="detailMonthOwn">Mês</span></h3>
+            <span class="badge badge-own" id="detailOwnStatus">—</span>
+          </div>
+          <ul class="cost-list" id="ownCostList"></ul>
+        </article>
+        <article class="card cost-panel third">
+          <div class="cost-panel-title">
+            <h3>Terceirizada — <span id="detailMonthThird">Mês</span></h3>
+            <span class="badge badge-third" id="detailThirdStatus">—</span>
+          </div>
+          <ul class="cost-list" id="thirdCostList"></ul>
+        </article>
+      </div>
+    </section>
+
+
+    <section class="tab-panel" id="panel-routes">
+      <div class="route-summary">
+        <article class="card kpi kpi-accent"><div class="kpi-label">Rotas cadastradas</div><div class="kpi-value" id="routeCount">0</div><div class="kpi-foot">Rotas salvas neste navegador</div></article>
+        <article class="card kpi kpi-own"><div class="kpi-label">Custo próprio total</div><div class="kpi-value" id="routeOwnTotal">R$ 0,00</div><div class="kpi-foot">Somatório das rotas comparadas</div></article>
+        <article class="card kpi kpi-third"><div class="kpi-label">Custo terceirizado total</div><div class="kpi-value" id="routeThirdTotal">R$ 0,00</div><div class="kpi-foot">Somatório das rotas comparadas</div></article>
+        <article class="card kpi kpi-success"><div class="kpi-label">Economia potencial</div><div class="kpi-value" id="routeSavings">R$ 0,00</div><div class="kpi-foot">Escolhendo o menor custo por rota</div></article>
+      </div>
+
+      <div class="management-grid">
+        <article class="card section-card">
+          <div class="section-head"><div><h2 class="section-title">Comparar uma rota</h2><p class="section-subtitle">A distância é calculada automaticamente pela rota rodoviária usando OpenStreetMap/Nominatim + OSRM. É necessária conexão com a internet.</p></div></div>
+          <div class="form-grid">
+            <div class="form-field"><label for="routeOrigin">Origem</label><input id="routeOrigin" type="text" placeholder="Ex.: Lajeado/RS"></div>
+            <div class="form-field"><label for="routeDestination">Destino</label><input id="routeDestination" type="text" placeholder="Ex.: São Paulo/SP"></div>
+            <div class="full" id="routeStopsWrap">
+              <div class="section-subtitle" style="margin:2px 0 7px">Destinos adicionais — a distância será calculada na sequência informada.</div>
+              <div id="routeStops"></div>
+              <button class="btn small-btn" id="addStopBtn" type="button">＋ Adicionar destino</button>
+            </div>
+            <div class="form-field"><label for="routeKm">Distância (km)</label><input id="routeKm" type="number" min="0" step="0.1" placeholder="Calculada automaticamente"></div>
+            <div class="form-field"><label for="routeToll">Pedágios (R$)</label><input id="routeToll" type="number" min="0" step="0.01" value="0"></div>
+            <div class="form-field"><label for="routeFuel">Combustível próprio (R$)</label><input id="routeFuel" type="number" min="0" step="0.01" value="0"></div>
+            <div class="form-field"><label for="routeFixedAllocation">Rateio do custo fixo próprio (R$)</label><input id="routeFixedAllocation" type="number" min="0" step="0.01" value="0"></div>
+            <div class="form-field"><label for="routeOther">Outros custos próprios (R$)</label><input id="routeOther" type="number" min="0" step="0.01" value="0"></div>
+            <div class="form-field"><label for="routeThirdCost">Orçamento terceirizado (R$)</label><input id="routeThirdCost" type="number" min="0" step="0.01" value="0"></div>
+            <div class="form-field"><label for="routeThirdTollMode">Pedágio no orçamento terceirizado</label><select id="routeThirdTollMode"><option value="add">Somar pedágio</option><option value="included">Já incluído no orçamento</option></select></div>
+            <div class="form-field"><label for="routeUrgent">Tipo de operação</label><select id="routeUrgent"><option value="normal">Normal</option><option value="urgent">Urgente</option></select></div>
+            <div class="form-field"><label for="routeCarrier">Transportadora</label><select id="routeCarrier"><option value="">Não definida</option></select></div>
+            <div class="form-field"><label for="routeVehicle">Veículo / placa</label><select id="routeVehicle"><option value="">Não definido</option></select></div>
+            <div class="form-field"><label for="routeNotes">Observações</label><input id="routeNotes" type="text" placeholder="Carga, restrições, prazo..."></div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" id="compareRouteBtn" type="button">↔ Comparar rota</button>
+            <button class="btn" id="saveRouteBtn" type="button">＋ Salvar rota</button>
+            <button class="btn" id="clearRouteBtn" type="button">Limpar</button><div id="routeDistanceStatus" class="section-subtitle" style="width:100%;margin-top:4px"></div>
+          </div>
+          <div id="routeComparisonResult" style="margin-top:14px"></div>
+        </article>
+
+        <article class="card section-card">
+          <div class="section-head"><div><h2 class="section-title">Rotas cadastradas</h2><p class="section-subtitle">Clique em editar para carregar a rota no comparador.</p></div></div>
+          <div id="routesList" class="data-list"></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="panel-fleet">
+      <div class="management-grid">
+        <article class="card section-card">
+          <div class="section-head"><div><h2 class="section-title">Cadastro de veículo</h2><p class="section-subtitle">Controle placas e vínculo com transportadoras.</p></div></div>
+          <div class="form-grid">
+            <div class="form-field"><label for="fleetPlate">Placa</label><input id="fleetPlate" type="text" maxlength="8" placeholder="ABC1D23"></div>
+            <div class="form-field"><label for="fleetModel">Modelo</label><input id="fleetModel" type="text" placeholder="Ex.: Volvo FH 460"></div>
+            <div class="form-field"><label for="fleetType">Tipo</label><select id="fleetType"><option>Truck</option><option>Carreta</option><option>Bitrem</option><option>VUC</option><option>Van</option><option>Outro</option></select></div>
+            <div class="form-field"><label for="fleetCapacity">Capacidade (t)</label><input id="fleetCapacity" type="number" min="0" step="0.1" placeholder="Ex.: 14"></div>
+            <div class="form-field"><label for="fleetCarrier">Transportadora</label><select id="fleetCarrier"><option value="">Frota própria</option></select></div>
+            <div class="form-field"><label for="fleetStatus">Status</label><select id="fleetStatus"><option>Ativo</option><option>Inativo</option><option>Em manutenção</option></select></div>
+            <div class="form-field full"><label for="fleetNotes">Observações</label><input id="fleetNotes" type="text" placeholder="Informações adicionais"></div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" id="saveFleetBtn" type="button">＋ Salvar veículo</button>
+            <button class="btn" id="clearFleetBtn" type="button">Limpar</button>
+          </div>
+        </article>
+        <article class="card section-card">
+          <div class="section-head"><div><h2 class="section-title">Veículos cadastrados</h2><p class="section-subtitle">Placa, tipo, capacidade, vínculo e status.</p></div></div>
+          <div id="fleetList" class="data-list"></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="panel-carriers">
+      <div class="management-grid">
+        <article class="card section-card">
+          <div class="section-head"><div><h2 class="section-title">Cadastro de transportadora</h2><p class="section-subtitle">Mantenha uma base local para usar nas rotas.</p></div></div>
+          <div class="form-grid">
+            <div class="form-field"><label for="carrierName">Nome / Razão social</label><input id="carrierName" type="text" placeholder="Nome da transportadora"></div>
+            <div class="form-field"><label for="carrierCnpj">CNPJ</label><input id="carrierCnpj" type="text" placeholder="00.000.000/0000-00"></div>
+            <div class="form-field"><label for="carrierCity">Cidade / UF</label><input id="carrierCity" type="text" placeholder="Lajeado/RS"></div>
+            <div class="form-field"><label for="carrierContact">Contato</label><input id="carrierContact" type="text" placeholder="Nome do contato"></div>
+            <div class="form-field"><label for="carrierPhone">Telefone</label><input id="carrierPhone" type="text" placeholder="(00) 00000-0000"></div>
+            <div class="form-field"><label for="carrierEmail">E-mail</label><input id="carrierEmail" type="text" placeholder="contato@empresa.com"></div>
+            <div class="form-field"><label for="carrierKmRate">Valor de referência por km (R$)</label><input id="carrierKmRate" type="number" min="0" step="0.0001" value="0"></div>
+            <div class="form-field"><label for="carrierStatus">Status</label><select id="carrierStatus"><option>Ativa</option><option>Inativa</option></select></div>
+            <div class="form-field full"><label for="carrierNotes">Observações</label><input id="carrierNotes" type="text" placeholder="Regiões atendidas, tipo de carga etc."></div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" id="saveCarrierBtn" type="button">＋ Salvar transportadora</button>
+            <button class="btn" id="clearCarrierBtn" type="button">Limpar</button>
+          </div>
+        </article>
+        <article class="card section-card">
+          <div class="section-head"><div><h2 class="section-title">Transportadoras cadastradas</h2><p class="section-subtitle">A base fica salva localmente no navegador.</p></div></div>
+          <div id="carriersList" class="data-list"></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="panel-demand">
+      <article class="card table-card" style="margin-top:0">
+        <div class="table-head">
+          <h2 class="section-title">Demanda mensal editável</h2>
+          <p class="section-subtitle">Altere quilômetros, entregas e percentual de pedidos urgentes. O painel recalcula automaticamente.</p>
+        </div>
+        <div class="table-scroller">
+          <table class="editable-table" id="demandTable">
+            <thead>
+              <tr>
+                <th>Mês</th>
+                <th>Quilômetros</th>
+                <th>Entregas</th>
+                <th>Pedidos urgentes (%)</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <section class="tab-panel" id="panel-params">
+      <div class="params-grid">
+        <article class="card param-group">
+          <h3>Frota própria</h3>
+          <div class="param-row"><label for="ownFixed">Custo fixo mensal (R$)</label><input id="ownFixed" type="number" step="0.01"></div>
+          <div class="param-row"><label for="ownRate">Custo variável por km (R$)</label><input id="ownRate" type="number" step="0.0001"></div>
+          <div class="param-row"><label for="ownCapacity">Capacidade própria (km)</label><input id="ownCapacity" type="number" step="1"></div>
+          <div class="param-row"><label for="ownExcessRate">Custo por km excedente (R$)</label><input id="ownExcessRate" type="number" step="0.0001"></div>
+          <div class="param-row"><label for="ownOnTime">Entregas no prazo (%)</label><input id="ownOnTime" type="number" step="0.0001"></div>
+          <div class="param-row"><label for="ownDamage">Índice de avarias (%)</label><input id="ownDamage" type="number" step="0.0001"></div>
+        </article>
+
+        <article class="card param-group">
+          <h3>Transportadora terceirizada</h3>
+          <div class="param-row"><label for="thirdRate">Custo variável por km (R$)</label><input id="thirdRate" type="number" step="0.0001"></div>
+          <div class="param-row"><label for="urgentSurcharge">Acréscimo de urgência (%)</label><input id="urgentSurcharge" type="number" step="0.0001"></div>
+          <div class="param-row"><label for="thirdOnTime">Entregas no prazo (%)</label><input id="thirdOnTime" type="number" step="0.0001"></div>
+          <div class="param-row"><label for="thirdDamage">Índice de avarias (%)</label><input id="thirdDamage" type="number" step="0.0001"></div>
+          <div class="param-row"><label for="delayReimburse">Ressarcimento por atraso (%)</label><input id="delayReimburse" type="number" step="0.0001"></div>
+          <div class="param-row"><label for="damageReimburse">Ressarcimento por avaria (%)</label><input id="damageReimburse" type="number" step="0.0001"></div>
+        </article>
+
+        <article class="card param-group">
+          <h3>Penalidades e prejuízos</h3>
+          <div class="param-row"><label for="delayPenalty">Penalidade por atraso (R$)</label><input id="delayPenalty" type="number" step="0.01"></div>
+          <div class="param-row"><label for="damageLoss">Prejuízo por avaria (R$)</label><input id="damageLoss" type="number" step="0.01"></div>
+          <div class="help">Percentuais devem ser informados como números: 93 para 93%, 1,5 para 1,5%, etc.</div>
+        </article>
+      </div>
+    </section>
+
+    <p class="footer-note">Os cálculos e a importação de Excel funcionam localmente. Apenas o cálculo automático de distância das rotas utiliza serviços externos e requer internet.</p>
+
+  <div class="import-overlay" id="excelImportOverlay" role="dialog" aria-modal="true" aria-labelledby="excelImportTitle">
+    <section class="import-dialog">
+      <div class="import-head">
+        <div><h2 id="excelImportTitle">Importar dados do Excel</h2><p class="section-subtitle">Compatível com .xlsx, .xlsm e .csv. Arquivos .xls binários devem ser salvos como .xlsx.</p></div>
+        <button class="btn" id="closeExcelImportBtn" type="button" aria-label="Fechar">×</button>
+      </div>
+      <div class="import-body">
+        <div class="import-drop" id="excelDropZone">
+          <strong>Arraste a planilha aqui</strong>
+          <div class="section-subtitle" style="margin:6px 0 10px">ou selecione um arquivo do computador</div>
+          <button class="btn btn-primary" id="chooseExcelBtn" type="button">Selecionar planilha</button>
+          <div class="import-file-name" id="excelFileName"></div>
+          <div class="import-status" id="excelImportStatus">O painel procura automaticamente as colunas Mês, km, Entregas e Urgentes, além dos parâmetros de custos.</div>
+        </div>
+        <div class="import-preview" id="excelImportPreview" hidden></div>
+      </div>
+      <div class="import-actions">
+        <button class="btn" id="cancelExcelImportBtn" type="button">Cancelar</button>
+        <button class="btn btn-primary" id="applyExcelImportBtn" type="button" disabled>Aplicar dados</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+  </main>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const DEFAULT_STATE = {
+    mode: "spreadsheet",
+    precision: 3,
+    months: [
+      {name:"Janeiro", km:2000, deliveries:40, urgent:8},
+      {name:"Fevereiro", km:2600, deliveries:52, urgent:10},
+      {name:"Março", km:3100, deliveries:62, urgent:14},
+      {name:"Abril", km:3700, deliveries:74, urgent:16},
+      {name:"Maio", km:4300, deliveries:86, urgent:18},
+      {name:"Junho", km:4800, deliveries:96, urgent:20},
+      {name:"Julho", km:5400, deliveries:108, urgent:25},
+      {name:"Agosto", km:4900, deliveries:98, urgent:22},
+      {name:"Setembro", km:4100, deliveries:82, urgent:15},
+      {name:"Outubro", km:5000, deliveries:100, urgent:20},
+      {name:"Novembro", km:5800, deliveries:116, urgent:28},
+      {name:"Dezembro", km:6400, deliveries:128, urgent:32}
+    ],
+    params: {
+      ownFixed:7500,
+      ownRate:2.10,
+      ownCapacity:4800,
+      ownExcessRate:5.00,
+      ownOnTime:93,
+      ownDamage:1.5,
+      thirdRate:4.40,
+      urgentKmRate:5.19,
+      urgentSurcharge:18,
+      thirdOnTime:98,
+      thirdDamage:0.6,
+      delayReimburse:75,
+      damageReimburse:85,
+      delayPenalty:280,
+      damageLoss:650
+    },
+    carriers: [],
+    fleet: [],
+    routes: []
+  };
+
+  const deepClone = (value) => JSON.parse(JSON.stringify(value));
+  let state = deepClone(DEFAULT_STATE);
+  let results = [];
+  let selectedIndex = 0;
+
+  const $ = (id) => document.getElementById(id);
+  const qsa = (selector) => [...document.querySelectorAll(selector)];
+
+  const currency = (value) => {
+    const precision = Number(state.precision);
+    return new Intl.NumberFormat("pt-BR", {
+      style:"currency", currency:"BRL",
+      minimumFractionDigits:2,
+      maximumFractionDigits:precision
+    }).format(Number.isFinite(value) ? value : 0);
+  };
+
+  const number = (value, max = state.precision) =>
+    new Intl.NumberFormat("pt-BR", {
+      minimumFractionDigits:0,
+      maximumFractionDigits:Number(max)
+    }).format(Number.isFinite(value) ? value : 0);
+
+  const pct = (value) => `${number(value, 4)}%`;
+  const n = (value, fallback=0) => {
+    const parsed = Number(String(value).replace(",", "."));
+    return Number.isFinite(parsed) ? parsed : fallback;
+  };
+
+
+  let editingCarrierId = null;
+  let editingFleetId = null;
+  let editingRouteId = null;
+
+  const uid = (prefix) => `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2,8)}`;
+  const esc = (value) => String(value ?? "").replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const money0 = (value) => new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL",minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(value)||0);
+  const toast = (message) => {
+    const el = $("toast"); if(!el) return;
+    el.textContent = message; el.classList.add("show");
+    clearTimeout(window.__toastTimer); window.__toastTimer = setTimeout(()=>el.classList.remove("show"),2200);
+  };
+
+  function normalizeManagementState(){
+    state.carriers = Array.isArray(state.carriers) ? state.carriers : [];
+    state.fleet = Array.isArray(state.fleet) ? state.fleet : [];
+    state.routes = Array.isArray(state.routes) ? state.routes : [];
+  }
+
+  function carrierName(id, fallback="Frota própria"){
+    const c = state.carriers.find(x=>x.id===id);
+    return c ? c.name : fallback;
+  }
+
+  function vehicleLabel(id){
+    const v = state.fleet.find(x=>x.id===id);
+    return v ? `${v.plate}${v.model ? " — "+v.model : ""}` : "Não definido";
+  }
+
+  function populateManagementSelects(){
+    normalizeManagementState();
+    const carrierOptions = state.carriers.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("");
+    ["routeCarrier","fleetCarrier"].forEach(id=>{
+      const el=$(id); if(!el) return;
+      const first = id==="fleetCarrier" ? '<option value="">Frota própria</option>' : '<option value="">Não definida</option>';
+      const current = el.value;
+      el.innerHTML = first + carrierOptions;
+      if([...el.options].some(o=>o.value===current)) el.value=current;
+    });
+
+    const vOptions = state.fleet.map(v=>`<option value="${esc(v.id)}">${esc(v.plate)} — ${esc(v.model || v.type || "Veículo")}</option>`).join("");
+    const vehicleEl=$("routeVehicle");
+    if(vehicleEl){
+      const current=vehicleEl.value;
+      vehicleEl.innerHTML='<option value="">Não definido</option>'+vOptions;
+      if([...vehicleEl.options].some(o=>o.value===current)) vehicleEl.value=current;
+    }
+  }
+
+  function renderCarriers(){
+    normalizeManagementState();
+    const el=$("carriersList");
+    if(!state.carriers.length){ el.innerHTML='<div class="empty">Nenhuma transportadora cadastrada.</div>'; return; }
+    el.innerHTML=state.carriers.map(c=>{
+      const vehicles=state.fleet.filter(v=>v.carrierId===c.id).length;
+      return `<div class="data-item">
+        <div class="data-item-main">
+          <div class="data-item-title">${esc(c.name)} <span class="badge ${c.status==="Ativa"?"status-active":"status-inactive"}">${esc(c.status)}</span></div>
+          <div class="data-item-meta">${esc(c.city||"Sem cidade")} · ${esc(c.cnpj||"Sem CNPJ")} · ${vehicles} veículo(s)</div>
+          <div class="data-item-meta">${esc(c.contact||"")} ${c.phone?"· "+esc(c.phone):""} ${c.email?"· "+esc(c.email):""}</div>
+        </div>
+        <div class="data-item-actions">
+          <button class="btn small-btn" data-action="edit-carrier" data-id="${esc(c.id)}">Editar</button>
+          <button class="btn small-btn btn-danger" data-action="delete-carrier" data-id="${esc(c.id)}">Excluir</button>
+        </div>
+      </div>`;
+    }).join("");
+  }
+
+  function renderFleet(){
+    normalizeManagementState();
+    const el=$("fleetList");
+    if(!state.fleet.length){ el.innerHTML='<div class="empty">Nenhum veículo cadastrado.</div>'; return; }
+    el.innerHTML=state.fleet.map(v=>`<div class="data-item">
+      <div class="data-item-main">
+        <div class="data-item-title">${esc(v.plate)} · ${esc(v.model||"Modelo não informado")} <span class="badge ${v.status==="Ativo"?"status-active":"status-inactive"}">${esc(v.status)}</span></div>
+        <div class="data-item-meta">${esc(v.type)} · ${v.capacity ? esc(v.capacity)+" t · " : ""}${esc(carrierName(v.carrierId))}</div>
+        <div class="data-item-meta">${esc(v.notes||"")}</div>
+      </div>
+      <div class="data-item-actions">
+        <button class="btn small-btn" data-action="edit-fleet" data-id="${esc(v.id)}">Editar</button>
+        <button class="btn small-btn btn-danger" data-action="delete-fleet" data-id="${esc(v.id)}">Excluir</button>
+      </div>
+    </div>`).join("");
+  }
+
+  function renderRoutes(){
+    normalizeManagementState();
+    const el=$("routesList");
+    $("routeCount").textContent=state.routes.length;
+    if(!state.routes.length){
+      $("routeOwnTotal").textContent=money0(0);
+      $("routeThirdTotal").textContent=money0(0);
+      $("routeSavings").textContent=money0(0);
+      el.innerHTML='<div class="empty">Nenhuma rota cadastrada.</div>';
+      return;
+    }
+    let own=0, third=0, savings=0;
+    state.routes.forEach(r=>{own+=r.ownTotal||0;third+=r.thirdTotal||0;savings+=Math.abs((r.ownTotal||0)-(r.thirdTotal||0));});
+    $("routeOwnTotal").textContent=money0(own);
+    $("routeThirdTotal").textContent=money0(third);
+    $("routeSavings").textContent=money0(savings);
+
+    el.innerHTML=state.routes.map(r=>{
+      const best=(r.ownTotal||0)<=(r.thirdTotal||0)?"Própria":"Terceirizada";
+      return `<div class="data-item">
+        <div class="data-item-main">
+          <div class="data-item-title">${esc(r.origin)} → ${(r.stops||[]).concat([r.destination]).map(esc).join(" → ")} <span class="badge ${best==="Própria"?"badge-own":"badge-third"}">${best}</span></div>
+          <div class="data-item-meta">${number(r.km,2)} km · ${r.urgent?"Urgente · ":""}Pedágios ${money0(r.toll)} · ${esc(carrierName(r.carrierId,"Não definida"))}</div>
+          <div class="data-item-meta">Própria: ${money0(r.ownTotal)} · Terceirizada: ${money0(r.thirdTotal)} · ${esc(vehicleLabel(r.vehicleId))}</div>
+        </div>
+        <div class="data-item-actions">
+          <button class="btn small-btn" data-action="edit-route" data-id="${esc(r.id)}">Editar</button>
+          <button class="btn small-btn btn-danger" data-action="delete-route" data-id="${esc(r.id)}">Excluir</button>
+        </div>
+      </div>`;
+    }).join("");
+  }
+
+  function clearCarrierForm(){
+    editingCarrierId=null;
+    ["carrierName","carrierCnpj","carrierCity","carrierContact","carrierPhone","carrierEmail","carrierNotes"].forEach(id=>$(id).value="");
+    $("carrierKmRate").value=0; $("carrierStatus").value="Ativa";
+  }
+
+  function clearFleetForm(){
+    editingFleetId=null;
+    ["fleetPlate","fleetModel","fleetCapacity","fleetNotes"].forEach(id=>$(id).value="");
+    $("fleetType").value="Truck"; $("fleetStatus").value="Ativo"; $("fleetCarrier").value="";
+  }
+
+  function clearRouteForm(){
+    editingRouteId=null;
+    ["routeOrigin","routeDestination","routeKm","routeToll","routeFuel","routeFixedAllocation","routeOther","routeThirdCost","routeNotes"].forEach(id=>$(id).value="");
+    $("routeToll").value=0; $("routeFuel").value=0; $("routeFixedAllocation").value=0; $("routeOther").value=0; $("routeThirdCost").value=0;
+    $("routeThirdTollMode").value="add"; $("routeUrgent").value="normal"; $("routeCarrier").value=""; $("routeVehicle").value="";
+    renderRouteStops([]); $("routeComparisonResult").innerHTML=""; $("routeDistanceStatus").textContent="";
+  }
+
+  function saveCarrier(){
+    const name=$("carrierName").value.trim();
+    if(!name){toast("Informe o nome da transportadora.");return;}
+    if(state.carriers.some(c=>c.id!==editingCarrierId&&normalizeText(c.name)===normalizeText(name))){toast("Já existe uma transportadora com esse nome.");return;}
+    const data={name,cnpj:$("carrierCnpj").value.trim(),city:$("carrierCity").value.trim(),contact:$("carrierContact").value.trim(),phone:$("carrierPhone").value.trim(),email:$("carrierEmail").value.trim(),kmRate:n($("carrierKmRate").value),status:$("carrierStatus").value,notes:$("carrierNotes").value.trim()};
+    if(editingCarrierId){
+      const i=state.carriers.findIndex(x=>x.id===editingCarrierId); if(i>=0) state.carriers[i]={...state.carriers[i],...data};
+    }else state.carriers.push({id:uid("car"),...data});
+    clearCarrierForm(); saveLocal(); renderManagement(); toast("Transportadora salva.");
+  }
+
+  function editCarrier(id){
+    const c=state.carriers.find(x=>x.id===id); if(!c)return;
+    editingCarrierId=id;
+    $("carrierName").value=c.name||"";$("carrierCnpj").value=c.cnpj||"";$("carrierCity").value=c.city||"";$("carrierContact").value=c.contact||"";$("carrierPhone").value=c.phone||"";$("carrierEmail").value=c.email||"";$("carrierKmRate").value=c.kmRate||0;$("carrierStatus").value=c.status||"Ativa";$("carrierNotes").value=c.notes||"";
+    toast("Transportadora carregada para edição.");
+  }
+
+  function deleteCarrier(id){
+    if(!confirm("Excluir esta transportadora? Os veículos vinculados serão mantidos, mas ficarão como frota própria."))return;
+    state.fleet.forEach(v=>{if(v.carrierId===id)v.carrierId="";});
+    state.routes.forEach(r=>{if(r.carrierId===id)r.carrierId="";});
+    state.carriers=state.carriers.filter(x=>x.id!==id);
+    if(editingCarrierId===id) clearCarrierForm();
+    saveLocal(); renderManagement(); toast("Transportadora excluída.");
+  }
+
+  function saveFleet(){
+    const plate=$("fleetPlate").value.trim().toUpperCase().replace(/[^A-Z0-9]/g,"");
+    if(!plate){toast("Informe a placa.");return;}
+    if(state.fleet.some(v=>v.id!==editingFleetId&&String(v.plate).toUpperCase().replace(/[^A-Z0-9]/g,"")===plate)){toast("Já existe um veículo com essa placa.");return;}
+    const data={plate,model:$("fleetModel").value.trim(),type:$("fleetType").value,capacity:n($("fleetCapacity").value),carrierId:$("fleetCarrier").value,status:$("fleetStatus").value,notes:$("fleetNotes").value.trim()};
+    if(editingFleetId){
+      const i=state.fleet.findIndex(x=>x.id===editingFleetId); if(i>=0) state.fleet[i]={...state.fleet[i],...data};
+    }else state.fleet.push({id:uid("veh"),...data});
+    clearFleetForm(); saveLocal(); renderManagement(); toast("Veículo salvo.");
+  }
+
+  function editFleet(id){
+    const v=state.fleet.find(x=>x.id===id); if(!v)return;
+    editingFleetId=id;
+    $("fleetPlate").value=v.plate||"";$("fleetModel").value=v.model||"";$("fleetType").value=v.type||"Truck";$("fleetCapacity").value=v.capacity||"";$("fleetCarrier").value=v.carrierId||"";$("fleetStatus").value=v.status||"Ativo";$("fleetNotes").value=v.notes||"";
+    toast("Veículo carregado para edição.");
+  }
+
+  function deleteFleet(id){
+    if(!confirm("Excluir este veículo?"))return;
+    state.fleet=state.fleet.filter(x=>x.id!==id);
+    state.routes.forEach(r=>{if(r.vehicleId===id)r.vehicleId="";});
+    saveLocal(); renderManagement(); toast("Veículo excluído.");
+  }
+
+  function getRouteForm(){
+    const stops=[...document.querySelectorAll("#routeStops input[data-stop]")].map(i=>i.value.trim()).filter(Boolean);
+    return {origin:$("routeOrigin").value.trim(),destination:$("routeDestination").value.trim(),stops,km:n($("routeKm").value),toll:n($("routeToll").value),fuel:n($("routeFuel").value),fixedAllocation:n($("routeFixedAllocation").value),other:n($("routeOther").value),thirdCost:n($("routeThirdCost").value),thirdTollMode:$("routeThirdTollMode").value,urgent:$("routeUrgent").value==="urgent",carrierId:$("routeCarrier").value,vehicleId:$("routeVehicle").value,notes:$("routeNotes").value.trim()};
+  }
+
+  function renderRouteStops(stops=[]){
+    const el=$("routeStops"); if(!el)return;
+    el.innerHTML=stops.map((stop,i)=>`<div style="display:flex;gap:7px;margin:7px 0"><input data-stop type="text" value="${esc(stop)}" placeholder="Ex.: Curitiba/PR" style="flex:1"><button class="btn small-btn btn-danger" type="button" data-remove-stop="${i}">×</button></div>`).join("");
+    el.querySelectorAll("[data-remove-stop]").forEach(btn=>btn.addEventListener("click",()=>{btn.parentElement.remove(); updateRouteDistance();}));
+    el.querySelectorAll("input[data-stop]").forEach(input=>input.addEventListener("change",updateRouteDistance));
+  }
+
+  async function fetchWithTimeout(url,options={},timeoutMs=9000){
+    const controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(),timeoutMs);
+    try{return await fetch(url,{...options,signal:controller.signal});}
+    finally{clearTimeout(timer);}
+  }
+
+  async function geocodePlace(place){
+    const url="https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=br&q="+encodeURIComponent(place);
+    const response=await fetchWithTimeout(url,{headers:{"Accept":"application/json"}});
+    if(!response.ok)throw new Error("Falha no geocodificador");
+    const data=await response.json();
+    if(!data.length)throw new Error("Local não encontrado: "+place);
+    return {lat:Number(data[0].lat),lon:Number(data[0].lon),name:data[0].display_name};
+  }
+
+  async function calculateRouteDistance(){
+    const r=getRouteForm();
+    if(!r.origin||!r.destination) throw new Error("Informe origem e destino.");
+    const places=[r.origin,...r.stops,r.destination];
+    const coords=[];
+    for(const place of places) coords.push(await geocodePlace(place));
+    let totalMeters=0;
+    for(let i=0;i<coords.length-1;i++){
+      const a=coords[i],b=coords[i+1];
+      const url=`https://router.project-osrm.org/route/v1/driving/${a.lon},${a.lat};${b.lon},${b.lat}?overview=false`;
+      const response=await fetchWithTimeout(url);
+      if(!response.ok)throw new Error("Falha no cálculo da rota.");
+      const data=await response.json();
+      if(data.code!=="Ok"||!data.routes?.length)throw new Error("Não foi possível calcular um trecho.");
+      totalMeters += data.routes[0].distance;
+    }
+    return {km:totalMeters/1000,places};
+  }
+
+  async function updateRouteDistance(){
+    const r=getRouteForm();
+    const status=$("routeDistanceStatus");
+    if(!r.origin||!r.destination){ if(status)status.textContent=""; return; }
+    if(status)status.textContent="Calculando distância pela rota rodoviária…";
+    try{
+      const result=await calculateRouteDistance();
+      $("routeKm").value=result.km.toFixed(1);
+      if(status)status.textContent=`Distância calculada: ${number(result.km,1)} km · ${result.places.length-2} destino(s) intermediário(s).`;
+      return result.km;
+    }catch(err){
+      if(status)status.textContent="Não foi possível calcular automaticamente. Você pode informar a distância manualmente.";
+      return null;
+    }
+  }
+
+  async function compareRoute(){
+    const r=getRouteForm();
+    if(!r.origin||!r.destination){toast("Informe origem e destino.");return null;}
+    let calculatedKm=null;
+    if(r.km<=0) calculatedKm=await updateRouteDistance();
+    if(calculatedKm!=null) r.km=calculatedKm;
+    if(r.km<=0){toast("Informe uma distância válida.");return null;}
+    const excessKm=Math.max(r.km-state.params.ownCapacity,0);
+    const ownBaseKm=state.mode==="spreadsheet" ? r.km : Math.min(r.km,state.params.ownCapacity);
+    const ownVariable=r.fuel>0 ? r.fuel : ownBaseKm*state.params.ownRate;
+    const ownExcess=excessKm*state.params.ownExcessRate;
+    const ownTotal=r.fixedAllocation + ownVariable + ownExcess + r.toll + r.other;
+    const urgentKmRate=state.params.thirdRate*(1+state.params.urgentSurcharge/100);
+    const thirdBaseNormal=r.thirdCost>0 ? r.thirdCost : r.km*state.params.thirdRate;
+    const thirdBaseUrgent=r.thirdCost>0 ? r.thirdCost : r.km*urgentKmRate;
+    const thirdBaseApplied=r.urgent ? thirdBaseUrgent : thirdBaseNormal;
+    const thirdToll=r.thirdTollMode==="included" ? 0 : r.toll;
+    const thirdTotal=thirdBaseApplied + thirdToll;
+    const best=ownTotal<=thirdTotal?"Própria":"Terceirizada";
+    const saving=Math.abs(ownTotal-thirdTotal);
+    $("routeComparisonResult").innerHTML=`<div class="route-result ${best==="Própria"?"best":""}">
+      <div class="route-result-head"><div><div class="route-result-title">${esc(r.origin)} → ${esc(r.destination)}</div><div class="section-subtitle">${number(r.km,2)} km · ${esc(carrierName(r.carrierId,"Não definida"))} · ${esc(vehicleLabel(r.vehicleId))}</div></div><span class="badge ${best==="Própria"?"badge-own":"badge-third"}">${best} recomendada</span></div>
+      <div class="route-result-grid">
+        <div class="route-metric"><div class="route-metric-label">Frota própria</div><div class="route-metric-value">${money0(ownTotal)}</div></div>
+        <div class="route-metric"><div class="route-metric-label">Terceirizada</div><div class="route-metric-value">${money0(thirdTotal)}</div></div>
+        <div class="route-metric"><div class="route-metric-label">Diferença</div><div class="route-metric-value">${money0(saving)}</div></div>
+        <div class="route-metric"><div class="route-metric-label">Custo/km vencedor</div><div class="route-metric-value">${money0((best==="Própria"?ownTotal:thirdTotal)/r.km)}</div></div>
+      </div>
+      <div class="section-subtitle" style="margin-top:10px">Própria = rateio fixo informado + combustível/custo por km + excedente + pedágios + outros. Terceirizada = preço por km (ou orçamento) e pedágio conforme a opção selecionada; em operação urgente aplica o acréscimo configurado.</div>
+    </div>`;
+    return {...r,ownTotal,thirdTotal,best,saving};
+  }
+
+  async function saveRoute(){
+    const data=await compareRoute(); if(!data)return;
+    if(editingRouteId){
+      const i=state.routes.findIndex(x=>x.id===editingRouteId); if(i>=0) state.routes[i]={...state.routes[i],...data};
+    }else state.routes.push({id:uid("route"),...data});
+    clearRouteForm(); saveLocal(); renderManagement(); toast("Rota salva.");
+  }
+
+  function editRoute(id){
+    const r=state.routes.find(x=>x.id===id); if(!r)return;
+    editingRouteId=id;
+    $("routeOrigin").value=r.origin||"";$("routeDestination").value=r.destination||"";$("routeKm").value=r.km||"";$("routeToll").value=r.toll||0;$("routeFuel").value=r.fuel||0;$("routeFixedAllocation").value=r.fixedAllocation||0;$("routeOther").value=r.other||0;$("routeThirdCost").value=r.thirdCost||0;$("routeThirdTollMode").value=r.thirdTollMode||"add";$("routeUrgent").value=r.urgent?"urgent":"normal";$("routeCarrier").value=r.carrierId||"";$("routeVehicle").value=r.vehicleId||"";$("routeNotes").value=r.notes||"";
+    renderRouteStops(r.stops||[]); compareRoute(); toast("Rota carregada para edição.");
+  }
+
+  function deleteRoute(id){
+    if(!confirm("Excluir esta rota?"))return;
+    state.routes=state.routes.filter(x=>x.id!==id); saveLocal(); renderManagement(); toast("Rota excluída.");
+  }
+
+  function renderManagement(){
+    normalizeManagementState();
+    populateManagementSelects(); renderCarriers(); renderFleet(); renderRoutes();
+  }
+
+  function bindManagementEvents(){
+    $("saveCarrierBtn").addEventListener("click",saveCarrier);
+    $("clearCarrierBtn").addEventListener("click",clearCarrierForm);
+    $("saveFleetBtn").addEventListener("click",saveFleet);
+    $("clearFleetBtn").addEventListener("click",clearFleetForm);
+    $("compareRouteBtn").addEventListener("click",()=>compareRoute());
+    $("saveRouteBtn").addEventListener("click",saveRoute);
+    $("clearRouteBtn").addEventListener("click",clearRouteForm);
+    $("addStopBtn").addEventListener("click",()=>{
+      const el=$("routeStops");
+      const row=document.createElement("div"); row.style.cssText="display:flex;gap:7px;margin:7px 0";
+      row.innerHTML='<input data-stop type="text" placeholder="Ex.: Curitiba/PR" style="flex:1"><button class="btn small-btn btn-danger" type="button">×</button>';
+      row.querySelector("button").addEventListener("click",()=>{row.remove();updateRouteDistance();});
+      row.querySelector("input").addEventListener("change",updateRouteDistance);
+      el.appendChild(row);
+    });
+    ["routeOrigin","routeDestination"].forEach(id=>$(id).addEventListener("change",updateRouteDistance));
+
+    document.addEventListener("click",(e)=>{
+      const btn=e.target.closest("[data-action]"); if(!btn)return;
+      const {action,id}=btn.dataset;
+      if(action==="edit-carrier")editCarrier(id);
+      if(action==="delete-carrier")deleteCarrier(id);
+      if(action==="edit-fleet")editFleet(id);
+      if(action==="delete-fleet")deleteFleet(id);
+      if(action==="edit-route")editRoute(id);
+      if(action==="delete-route")deleteRoute(id);
+    });
+  }
+
+
+  function percentValue(value){
+    const valueNumber=n(value,0);
+    return Math.abs(valueNumber)<=1 && valueNumber!==0 ? valueNumber*100 : valueNumber;
+  }
+
+  function normalizeState(candidate){
+    const base=deepClone(DEFAULT_STATE);
+    const incoming=candidate && typeof candidate==="object" ? candidate : {};
+    const merged={...base,...incoming};
+    merged.params={...base.params,...(incoming.params||{})};
+    merged.months=Array.isArray(incoming.months) && incoming.months.length
+      ? incoming.months.map((m,index)=>({
+          name:String(m.name||base.months[index]?.name||`Período ${index+1}`),
+          km:Math.max(0,n(m.km)),
+          deliveries:Math.max(0,n(m.deliveries)),
+          urgent:Math.max(0,Math.min(100,percentValue(m.urgent)))
+        }))
+      : base.months;
+    merged.carriers=Array.isArray(incoming.carriers)?incoming.carriers:[];
+    merged.fleet=Array.isArray(incoming.fleet)?incoming.fleet:[];
+    merged.routes=Array.isArray(incoming.routes)?incoming.routes:[];
+    merged.mode=incoming.mode==="statement"?"statement":"spreadsheet";
+    merged.precision=[2,3,4,6].includes(Number(incoming.precision))?Number(incoming.precision):3;
+    const nonNegative=["ownFixed","ownRate","ownCapacity","ownExcessRate","ownDamage","thirdRate","urgentSurcharge","thirdDamage","delayPenalty","damageLoss"];
+    nonNegative.forEach(key=>merged.params[key]=Math.max(0,n(merged.params[key],base.params[key])));
+    ["ownOnTime","thirdOnTime","delayReimburse","damageReimburse"].forEach(key=>merged.params[key]=Math.max(0,Math.min(100,percentValue(merged.params[key]))));
+    return merged;
+  }
+
+  let pendingExcelImport=null;
+
+  const normalizeText=(value)=>String(value??"")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+    .toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+
+  function cellToNumber(value){
+    if(typeof value==="number") return Number.isFinite(value)?value:0;
+    if(value==null||value==="") return 0;
+    let text=String(value).trim().replace(/\s/g,"");
+    if(/^[-+]?\d{1,3}(\.\d{3})*,\d+$/.test(text)) text=text.replace(/\./g,"").replace(",",".");
+    else if(/^[-+]?\d+,\d+$/.test(text)) text=text.replace(",",".");
+    else text=text.replace(/[^0-9eE+\-.]/g,"");
+    const parsed=Number(text);
+    return Number.isFinite(parsed)?parsed:0;
+  }
+
+  function columnIndexFromRef(ref){
+    const letters=String(ref).match(/[A-Z]+/i)?.[0]?.toUpperCase()||"A";
+    let result=0;
+    for(const char of letters) result=result*26+(char.charCodeAt(0)-64);
+    return result-1;
+  }
+
+  function resolveZipPath(basePath,target){
+    if(target.startsWith("/")) return target.replace(/^\//,"");
+    const parts=basePath.split("/"); parts.pop();
+    for(const part of target.split("/")){
+      if(part==="..") parts.pop();
+      else if(part!=="."&&part!=="") parts.push(part);
+    }
+    return parts.join("/");
+  }
+
+  async function inflateRaw(bytes){
+    if(typeof DecompressionStream!=="function") throw new Error("Seu navegador não possui o recurso necessário para abrir .xlsx. Use uma versão atual do Chrome ou Edge.");
+    const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+    return new Uint8Array(await new Response(stream).arrayBuffer());
+  }
+
+  async function readZipEntries(buffer){
+    const bytes=new Uint8Array(buffer);
+    const view=new DataView(buffer);
+    let eocd=-1;
+    for(let i=bytes.length-22;i>=Math.max(0,bytes.length-65557);i--){
+      if(view.getUint32(i,true)===0x06054b50){eocd=i;break;}
+    }
+    if(eocd<0) throw new Error("O arquivo não é um .xlsx válido.");
+    const total=view.getUint16(eocd+10,true);
+    let offset=view.getUint32(eocd+16,true);
+    const decoder=new TextDecoder("utf-8");
+    const entries=new Map();
+    for(let i=0;i<total;i++){
+      if(view.getUint32(offset,true)!==0x02014b50) throw new Error("Estrutura ZIP inválida.");
+      const method=view.getUint16(offset+10,true);
+      const compressedSize=view.getUint32(offset+20,true);
+      const fileNameLength=view.getUint16(offset+28,true);
+      const extraLength=view.getUint16(offset+30,true);
+      const commentLength=view.getUint16(offset+32,true);
+      const localOffset=view.getUint32(offset+42,true);
+      const name=decoder.decode(bytes.slice(offset+46,offset+46+fileNameLength)).replace(/\\/g,"/");
+      if(view.getUint32(localOffset,true)!==0x04034b50) throw new Error("Cabeçalho ZIP inválido.");
+      const localNameLength=view.getUint16(localOffset+26,true);
+      const localExtraLength=view.getUint16(localOffset+28,true);
+      const dataStart=localOffset+30+localNameLength+localExtraLength;
+      const compressed=bytes.slice(dataStart,dataStart+compressedSize);
+      let data;
+      if(method===0) data=compressed;
+      else if(method===8) data=await inflateRaw(compressed);
+      else throw new Error(`Método de compactação não suportado (${method}).`);
+      entries.set(name,data);
+      offset+=46+fileNameLength+extraLength+commentLength;
+    }
+    return entries;
+  }
+
+  function parseXml(bytes){
+    const text=new TextDecoder("utf-8").decode(bytes);
+    const xml=new DOMParser().parseFromString(text,"application/xml");
+    if(xml.querySelector("parsererror")) throw new Error("XML inválido dentro da planilha.");
+    return xml;
+  }
+
+  function elements(xml,localName){
+    return [...xml.getElementsByTagNameNS("*",localName)];
+  }
+
+  async function parseXlsx(buffer){
+    const entries=await readZipEntries(buffer);
+    const workbookBytes=entries.get("xl/workbook.xml");
+    const relBytes=entries.get("xl/_rels/workbook.xml.rels");
+    if(!workbookBytes||!relBytes) throw new Error("A pasta de trabalho não pôde ser encontrada.");
+    const workbookXml=parseXml(workbookBytes);
+    const relXml=parseXml(relBytes);
+    const relationMap=new Map(elements(relXml,"Relationship").map(rel=>[rel.getAttribute("Id"),rel.getAttribute("Target")]));
+    const shared=[];
+    if(entries.has("xl/sharedStrings.xml")){
+      const stringsXml=parseXml(entries.get("xl/sharedStrings.xml"));
+      elements(stringsXml,"si").forEach(si=>shared.push(elements(si,"t").map(t=>t.textContent||"").join("")));
+    }
+    const sheets=[];
+    for(const sheetNode of elements(workbookXml,"sheet")){
+      const name=sheetNode.getAttribute("name")||"Planilha";
+      const relId=sheetNode.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships","id")||sheetNode.getAttribute("r:id");
+      const target=relationMap.get(relId);
+      if(!target) continue;
+      const path=resolveZipPath("xl/workbook.xml",target);
+      const sheetBytes=entries.get(path);
+      if(!sheetBytes) continue;
+      const sheetXml=parseXml(sheetBytes);
+      const rows=[];
+      for(const cell of elements(sheetXml,"c")){
+        const ref=cell.getAttribute("r")||"A1";
+        const rowMatch=ref.match(/\d+/);
+        const rowIndex=rowMatch?Number(rowMatch[0])-1:0;
+        const colIndex=columnIndexFromRef(ref);
+        const type=cell.getAttribute("t")||"n";
+        let value="";
+        const valueNode=elements(cell,"v")[0];
+        if(type==="inlineStr") value=elements(cell,"t").map(t=>t.textContent||"").join("");
+        else if(type==="s") value=shared[Number(valueNode?.textContent||0)]??"";
+        else if(type==="b") value=valueNode?.textContent==="1";
+        else if(type==="str") value=valueNode?.textContent||"";
+        else if(type==="e") value="";
+        else {
+          const raw=valueNode?.textContent;
+          value=raw==null||raw===""?"":cellToNumber(raw);
+        }
+        if(!rows[rowIndex]) rows[rowIndex]=[];
+        rows[rowIndex][colIndex]=value;
+      }
+      for(let i=0;i<rows.length;i++) if(!rows[i]) rows[i]=[];
+      sheets.push({name,rows});
+    }
+    if(!sheets.length) throw new Error("Nenhuma planilha legível foi encontrada.");
+    return sheets;
+  }
+
+  function detectDelimiter(text){
+    const first=(text.split(/\r?\n/).find(line=>line.trim())||"");
+    const candidates=[";",",","\t"];
+    return candidates.sort((a,b)=>(first.split(b).length-first.split(a).length))[0];
+  }
+
+  function parseCsvLine(line,delimiter){
+    const cells=[]; let current=""; let quoted=false;
+    for(let i=0;i<line.length;i++){
+      const char=line[i];
+      if(char==='"'){
+        if(quoted&&line[i+1]==='"'){current+='"';i++;}
+        else quoted=!quoted;
+      }else if(char===delimiter&&!quoted){cells.push(current);current="";}
+      else current+=char;
+    }
+    cells.push(current);
+    return cells.map(value=>value.trim());
+  }
+
+  function parseCsv(text,fileName="CSV"){
+    const delimiter=detectDelimiter(text);
+    const rows=text.replace(/^\uFEFF/,"").split(/\r?\n/).map(line=>parseCsvLine(line,delimiter));
+    return [{name:fileName.replace(/\.[^.]+$/,"")||"CSV",rows}];
+  }
+
+  function findHeader(rows){
+    const synonyms={
+      name:["mes","periodo","month"],
+      km:["km","quilometros","quilometragem","distancia km","distancia"],
+      deliveries:["entregas","quantidade entregas","qtd entregas","pedidos"],
+      urgent:["urgentes","pedidos urgentes","urgencia","percentual urgente"]
+    };
+    for(let rowIndex=0;rowIndex<Math.min(rows.length,40);rowIndex++){
+      const normalized=(rows[rowIndex]||[]).map(normalizeText);
+      const found={};
+      for(const [key,terms] of Object.entries(synonyms)){
+        found[key]=normalized.findIndex(value=>terms.some(term=>value===term||value.includes(term)));
+      }
+      if(found.name>=0&&found.km>=0&&found.deliveries>=0) return {rowIndex,columns:found};
+    }
+    return null;
+  }
+
+  function extractDemand(sheets){
+    const preferred=[...sheets].sort((a,b)=>{
+      const an=normalizeText(a.name),bn=normalizeText(b.name);
+      return (an.includes("propria")?0:1)-(bn.includes("propria")?0:1);
+    });
+    for(const sheet of preferred){
+      const header=findHeader(sheet.rows);
+      if(!header) continue;
+      const months=[];
+      let blanks=0;
+      for(let i=header.rowIndex+1;i<sheet.rows.length;i++){
+        const row=sheet.rows[i]||[];
+        const name=String(row[header.columns.name]??"").trim();
+        const km=cellToNumber(row[header.columns.km]);
+        const deliveries=cellToNumber(row[header.columns.deliveries]);
+        if(!name&&!km&&!deliveries){if(++blanks>=2)break;continue;}
+        blanks=0;
+        if(!name||(!km&&!deliveries)) continue;
+        const urgentIndex=header.columns.urgent;
+        const urgent=urgentIndex>=0?percentValue(cellToNumber(row[urgentIndex])):0;
+        months.push({name,km,deliveries,urgent:Math.max(0,Math.min(100,urgent))});
+      }
+      if(months.length) return {months,sheet:sheet.name};
+    }
+    return null;
+  }
+
+  const PARAMETER_RULES=[
+    {key:"ownFixed",scope:"own",terms:["custo fixo"]},
+    {key:"ownRate",scope:"own",terms:["custo variavel por km ate 4800","custo variavel por km"]},
+    {key:"ownCapacity",scope:"own",terms:["capacidade maxima propria","capacidade propria","limite km"]},
+    {key:"ownExcessRate",scope:"own",terms:["custo acima de 4800","custo por km excedente","custo acima da capacidade"]},
+    {key:"ownOnTime",scope:"own",percent:true,terms:["entregas no prazo","entregas realizadas no prazo"]},
+    {key:"ownDamage",scope:"own",percent:true,terms:["indice de avaria","indice de avarias"]},
+    {key:"thirdRate",scope:"third",terms:["custo variavel por km","custo variavel"]},
+    {key:"urgentRateTotal",scope:"third",terms:["acrescimo para km urgente","custo km urgente","valor km urgente"]},
+    {key:"urgentSurcharge",scope:"third",percent:true,terms:["acrescimo para pedidos urgentes","adicional urgencia","acrescimo urgencia"]},
+    {key:"thirdOnTime",scope:"third",percent:true,terms:["entregas realizadas no prazo","entregas no prazo"]},
+    {key:"thirdDamage",scope:"third",percent:true,terms:["indice de avarias","indice de avaria"]},
+    {key:"delayReimburse",scope:"third",percent:true,terms:["ressarcimento por atraso"]},
+    {key:"damageReimburse",scope:"third",percent:true,terms:["ressarcimento por avaria"]},
+    {key:"delayPenalty",scope:"any",terms:["custo entregas atrasadas","penalidade por atraso","custo atraso"]},
+    {key:"damageLoss",scope:"any",terms:["custo da avaria","prejuizo por avaria"]}
+  ];
+
+  function sheetScope(name){
+    const normalized=normalizeText(name);
+    if(normalized.includes("terceir")) return "third";
+    if(normalized.includes("propria")||normalized.includes("frota")) return "own";
+    return "any";
+  }
+
+  function extractParameters(sheets){
+    const values={}; const sources=[];
+    for(const sheet of sheets){
+      const scope=sheetScope(sheet.name);
+      for(let rowIndex=0;rowIndex<sheet.rows.length;rowIndex++){
+        const row=sheet.rows[rowIndex]||[];
+        const nonEmptyCount=row.filter(value=>value!==""&&value!=null).length;
+        if(nonEmptyCount>4) continue;
+        for(let col=0;col<row.length;col++){
+          const label=normalizeText(row[col]);
+          if(!label) continue;
+          const rule=PARAMETER_RULES.find(rule=>(rule.scope==="any"||scope==="any"||rule.scope===scope)&&rule.terms.some(term=>label===term||label.includes(term)));
+          if(!rule||values[rule.key]!=null) continue;
+          let raw=null;
+          for(let next=col+1;next<Math.min(row.length,col+4);next++){
+            if(row[next]!==""&&row[next]!=null){raw=row[next];break;}
+          }
+          if(raw==null&&sheet.rows[rowIndex+1]) raw=sheet.rows[rowIndex+1][col];
+          const numeric=cellToNumber(raw);
+          if(!Number.isFinite(numeric)) continue;
+          values[rule.key]=rule.percent?percentValue(numeric):numeric;
+          sources.push(`${rule.key} — ${sheet.name}`);
+        }
+      }
+    }
+    if(values.urgentSurcharge==null&&values.urgentRateTotal!=null&&values.thirdRate>0){
+      values.urgentSurcharge=(values.urgentRateTotal/values.thirdRate-1)*100;
+    }
+    delete values.urgentRateTotal;
+    return {params:values,sources};
+  }
+
+  function analyzeWorkbook(sheets,fileName){
+    const demand=extractDemand(sheets);
+    const parameterInfo=extractParameters(sheets);
+    const params=parameterInfo.params;
+    const recognizedParams=Object.keys(params);
+    if(!demand&&!recognizedParams.length) throw new Error("Não encontrei uma tabela reconhecível. Use colunas com Mês, km, Entregas e Urgentes, ou a estrutura das abas Própria/Terceirizada.");
+    return {fileName,sheets:sheets.map(sheet=>sheet.name),demand,params,recognizedParams,parameterSources:parameterInfo.sources};
+  }
+
+  function parameterLabel(key){
+    return ({ownFixed:"Custo fixo próprio",ownRate:"Custo por km próprio",ownCapacity:"Capacidade própria",ownExcessRate:"Custo do km excedente",ownOnTime:"Prazo próprio",ownDamage:"Avarias próprias",thirdRate:"Custo por km terceirizado",urgentSurcharge:"Acréscimo de urgência",thirdOnTime:"Prazo terceirizado",thirdDamage:"Avarias terceirizadas",delayReimburse:"Ressarcimento por atraso",damageReimburse:"Ressarcimento por avaria",delayPenalty:"Penalidade por atraso",damageLoss:"Prejuízo por avaria"})[key]||key;
+  }
+
+  function renderExcelPreview(importInfo){
+    const preview=$("excelImportPreview");
+    const demandCount=importInfo.demand?.months.length||0;
+    const percentKeys=new Set(["ownOnTime","ownDamage","urgentSurcharge","thirdOnTime","thirdDamage","delayReimburse","damageReimburse"]);
+    const paramItems=importInfo.recognizedParams.map(key=>`<li>${esc(parameterLabel(key))}: <strong>${percentKeys.has(key)?pct(importInfo.params[key]):number(importInfo.params[key],6)}</strong></li>`).join("");
+    preview.innerHTML=`
+      <div class="import-box"><h3>Arquivo reconhecido</h3><div class="file-chip">${esc(importInfo.fileName)}</div><div class="section-subtitle" style="margin-top:7px">Abas: ${importInfo.sheets.map(esc).join(", ")}</div></div>
+      <div class="import-box"><h3>Dados encontrados</h3>
+        <label class="check-row"><input id="importDemandCheck" type="checkbox" ${demandCount?"checked":"disabled"}><span><strong>Demanda mensal</strong><br>${demandCount?`${demandCount} período(s), encontrado(s) na aba ${esc(importInfo.demand.sheet)}.`:"Não encontrada."}</span></label>
+        <label class="check-row"><input id="importParamsCheck" type="checkbox" ${importInfo.recognizedParams.length?"checked":"disabled"}><span><strong>Parâmetros de custos e qualidade</strong><br>${importInfo.recognizedParams.length?`${importInfo.recognizedParams.length} parâmetro(s) reconhecido(s).`:"Não encontrados."}</span></label>
+      </div>
+      ${paramItems?`<div class="import-box"><h3>Parâmetros reconhecidos</h3><ul class="import-list">${paramItems}</ul></div>`:""}`;
+    preview.hidden=false;
+    $("applyExcelImportBtn").disabled=false;
+  }
+
+  function openExcelImport(){
+    $("excelImportOverlay").classList.add("open");
+    document.body.style.overflow="hidden";
+  }
+
+  function closeExcelImport(){
+    $("excelImportOverlay").classList.remove("open");
+    document.body.style.overflow="";
+  }
+
+  async function handleExcelFile(file){
+    if(!file) return;
+    pendingExcelImport=null;
+    $("excelFileName").textContent=file.name;
+    $("excelImportPreview").hidden=true;
+    $("applyExcelImportBtn").disabled=true;
+    const status=$("excelImportStatus");
+    status.className="import-status";
+    status.textContent="Lendo e analisando a planilha…";
+    try{
+      const extension=file.name.split(".").pop().toLowerCase();
+      let sheets;
+      if(extension==="csv") sheets=parseCsv(await file.text(),file.name);
+      else if(extension==="xlsx"||extension==="xlsm") sheets=await parseXlsx(await file.arrayBuffer());
+      else if(extension==="xls"){
+        const bytes=new Uint8Array(await file.arrayBuffer());
+        const isBinary=bytes.length>=8&&bytes[0]===0xD0&&bytes[1]===0xCF&&bytes[2]===0x11&&bytes[3]===0xE0;
+        if(isBinary) throw new Error("O formato .xls antigo não pode ser lido diretamente. Abra no Excel e salve como .xlsx.");
+        sheets=parseCsv(new TextDecoder("utf-8").decode(bytes),file.name);
+      }else throw new Error("Formato não suportado. Selecione .xlsx, .xlsm ou .csv.");
+      pendingExcelImport=analyzeWorkbook(sheets,file.name);
+      renderExcelPreview(pendingExcelImport);
+      status.className="import-status success";
+      status.textContent="Planilha analisada com sucesso. Revise o resumo e aplique os dados.";
+    }catch(error){
+      status.className="import-status error";
+      status.textContent=error.message||"Não foi possível ler a planilha.";
+    }
+  }
+
+  function applyExcelImport(){
+    if(!pendingExcelImport) return;
+    const importDemand=$("importDemandCheck")?.checked;
+    const importParams=$("importParamsCheck")?.checked;
+    if(!importDemand&&!importParams){toast("Selecione ao menos um grupo de dados.");return;}
+    if(importDemand&&pendingExcelImport.demand) state.months=pendingExcelImport.demand.months;
+    if(importParams) state.params={...state.params,...pendingExcelImport.params};
+    state=normalizeState(state);
+    selectedIndex=0;
+    $("calcMode").value=state.mode;
+    $("precision").value=String(state.precision);
+    calculateAll();
+    closeExcelImport();
+    toast(`Dados importados de ${pendingExcelImport.fileName}.`);
+  }
+
+  function bindExcelImport(){
+    const fileInput=$("excelFile");
+    $("importExcelBtn").addEventListener("click",openExcelImport);
+    $("chooseExcelBtn").addEventListener("click",()=>fileInput.click());
+    $("closeExcelImportBtn").addEventListener("click",closeExcelImport);
+    $("cancelExcelImportBtn").addEventListener("click",closeExcelImport);
+    $("applyExcelImportBtn").addEventListener("click",applyExcelImport);
+    fileInput.addEventListener("change",event=>{handleExcelFile(event.target.files[0]);event.target.value="";});
+    const drop=$("excelDropZone");
+    ["dragenter","dragover"].forEach(type=>drop.addEventListener(type,event=>{event.preventDefault();drop.classList.add("drag");}));
+    ["dragleave","drop"].forEach(type=>drop.addEventListener(type,event=>{event.preventDefault();drop.classList.remove("drag");}));
+    drop.addEventListener("drop",event=>handleExcelFile(event.dataTransfer.files[0]));
+    $("excelImportOverlay").addEventListener("click",event=>{if(event.target===$("excelImportOverlay"))closeExcelImport();});
+    document.addEventListener("keydown",event=>{if(event.key==="Escape"&&$("excelImportOverlay").classList.contains("open"))closeExcelImport();});
+  }
+
+  function calculateMonth(month){
+    const p = state.params;
+    const urgentRate = month.urgent / 100;
+    const ownLateRate = 1 - p.ownOnTime / 100;
+    const thirdLateRate = 1 - p.thirdOnTime / 100;
+    const excessKm = Math.max(month.km - p.ownCapacity, 0);
+    const ownBaseKm = state.mode === "spreadsheet"
+      ? month.km
+      : Math.min(month.km, p.ownCapacity);
+
+    const own = {
+      baseKm: ownBaseKm,
+      fixed: p.ownFixed,
+      variable: ownBaseKm * p.ownRate,
+      excessKm,
+      excess: excessKm * p.ownExcessRate,
+      lateDeliveries: month.deliveries * ownLateRate,
+      delay: month.deliveries * ownLateRate * p.delayPenalty,
+      damagedDeliveries: month.deliveries * (p.ownDamage / 100),
+      damage: month.deliveries * (p.ownDamage / 100) * p.damageLoss
+    };
+    own.total = own.fixed + own.variable + own.excess + own.delay + own.damage;
+
+    const third = {
+      urgentKm: month.km * urgentRate,
+      normalKm: month.km * (1 - urgentRate),
+      basic: month.km * p.thirdRate,
+      urgency: month.km * urgentRate * p.thirdRate * (p.urgentSurcharge / 100),
+      lateDeliveries: month.deliveries * thirdLateRate,
+      delayGross: month.deliveries * thirdLateRate * p.delayPenalty,
+      delay: month.deliveries * thirdLateRate * p.delayPenalty * (1 - p.delayReimburse / 100),
+      damagedDeliveries: month.deliveries * (p.thirdDamage / 100),
+      damageGross: month.deliveries * (p.thirdDamage / 100) * p.damageLoss,
+      damage: month.deliveries * (p.thirdDamage / 100) * p.damageLoss * (1 - p.damageReimburse / 100)
+    };
+    third.total = third.basic + third.urgency + third.delay + third.damage;
+
+    const best = own.total <= third.total ? "Própria" : "Terceirizada";
+    return {
+      month, own, third, best,
+      saving: Math.abs(own.total - third.total),
+      chosenCost: Math.min(own.total, third.total)
+    };
+  }
+
+  function calculateAll(){
+    results = state.months.map(calculateMonth);
+    renderAll();
+    saveLocal();
+  }
+
+  function renderAll(){
+    renderKpis();
+    renderRecommendation();
+    renderResultTable();
+    renderDemandTable();
+    renderParameters();
+    renderDetail(selectedIndex);
+    drawChart();
+    renderModeNotice();
+    renderManagement();
+  }
+
+  function renderKpis(){
+    const ownTotal = results.reduce((a,r) => a + r.own.total, 0);
+    const thirdTotal = results.reduce((a,r) => a + r.third.total, 0);
+    const bestTotal = results.reduce((a,r) => a + r.chosenCost, 0);
+    const savings = results.reduce((a,r) => a + r.saving, 0);
+    const ownCount = results.filter(r => r.best === "Própria").length;
+    const thirdCount = results.length - ownCount;
+
+    $("kpiBest").textContent = currency(bestTotal);
+    $("kpiOwn").textContent = currency(ownTotal);
+    $("kpiThird").textContent = currency(thirdTotal);
+    $("kpiSavings").textContent = currency(savings);
+    $("kpiMonths").textContent = `${ownCount} própria / ${thirdCount} terc.`;
+    $("kpiOwnDiff").textContent = `Diferença para a estratégia mensal: ${currency(ownTotal - bestTotal)}`;
+    $("kpiThirdDiff").textContent = `Diferença para a estratégia mensal: ${currency(thirdTotal - bestTotal)}`;
+  }
+
+  function renderRecommendation(){
+    const ownMonths = results.filter(r => r.best === "Própria").map(r => r.month.name);
+    const thirdMonths = results.filter(r => r.best === "Terceirizada").map(r => r.month.name);
+    const ownTotal = results.reduce((a,r) => a + r.own.total, 0);
+    const thirdTotal = results.reduce((a,r) => a + r.third.total, 0);
+    const bestTotal = results.reduce((a,r) => a + r.chosenCost, 0);
+    const maxAnnual = Math.max(ownTotal, thirdTotal);
+    const savingVsMax = maxAnnual - bestTotal;
+    const savingPct = maxAnnual ? savingVsMax / maxAnnual * 100 : 0;
+
+    let main = "Estratégia híbrida mensal";
+    if(!ownMonths.length) main = "Terceirização integral";
+    if(!thirdMonths.length) main = "Frota própria integral";
+
+    $("recommendationMain").textContent = main;
+    $("recommendationText").textContent =
+      `Custo anual estimado de ${currency(bestTotal)}. A decisão é atualizada automaticamente conforme a demanda e os parâmetros.`;
+    $("ownMonths").textContent = ownMonths.length ? ownMonths.join(", ") : "Nenhum mês";
+    $("thirdMonths").textContent = thirdMonths.length ? thirdMonths.join(", ") : "Nenhum mês";
+    $("meterValue").textContent = `${pct(savingPct)} — ${currency(savingVsMax)}`;
+    $("meterBar").style.width = `${Math.max(0, Math.min(100, savingPct))}%`;
+  }
+
+  function renderResultTable(){
+    const tbody = $("resultTable").querySelector("tbody");
+    tbody.innerHTML = "";
+    results.forEach((r,index) => {
+      const tr = document.createElement("tr");
+      if(index === selectedIndex) tr.classList.add("selected");
+      tr.innerHTML = `
+        <td><strong>${r.month.name}</strong></td>
+        <td>${number(r.month.km, 3)} km</td>
+        <td>${number(r.month.deliveries, 3)}</td>
+        <td>${pct(r.month.urgent)}</td>
+        <td>${currency(r.own.total)}</td>
+        <td>${currency(r.third.total)}</td>
+        <td><span class="badge ${r.best === "Própria" ? "badge-own" : "badge-third"}">${r.best}</span></td>
+        <td><strong>${currency(r.saving)}</strong></td>
+      `;
+      tr.addEventListener("click", () => {
+        selectedIndex = index;
+        renderResultTable();
+        renderDetail(index);
+      });
+      tbody.appendChild(tr);
+    });
+  }
+
+  function renderDemandTable(){
+    const tbody = $("demandTable").querySelector("tbody");
+    tbody.innerHTML = "";
+    state.months.forEach((m,index) => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><strong>${m.name}</strong></td>
+        <td><input aria-label="Quilômetros de ${m.name}" data-field="km" data-index="${index}" type="number" min="0" step="1" value="${m.km}"></td>
+        <td><input aria-label="Entregas de ${m.name}" data-field="deliveries" data-index="${index}" type="number" min="0" step="0.01" value="${m.deliveries}"></td>
+        <td><input aria-label="Pedidos urgentes de ${m.name}" class="percent" data-field="urgent" data-index="${index}" type="number" min="0" max="100" step="0.01" value="${m.urgent}"></td>
+      `;
+      tbody.appendChild(tr);
+    });
+    tbody.querySelectorAll("input").forEach(input => {
+      input.addEventListener("input", (e) => {
+        const idx = Number(e.target.dataset.index);
+        const field = e.target.dataset.field;
+        state.months[idx][field] = n(e.target.value);
+        results = state.months.map(calculateMonth);
+        renderKpis();
+        renderRecommendation();
+        renderResultTable();
+        renderDetail(selectedIndex);
+        drawChart();
+        saveLocal();
+      });
+    });
+  }
+
+  function renderParameters(){
+    const p = state.params;
+    const values = {
+      ownFixed:p.ownFixed, ownRate:p.ownRate, ownCapacity:p.ownCapacity,
+      ownExcessRate:p.ownExcessRate, ownOnTime:p.ownOnTime, ownDamage:p.ownDamage,
+      thirdRate:p.thirdRate, urgentSurcharge:p.urgentSurcharge,
+      thirdOnTime:p.thirdOnTime, thirdDamage:p.thirdDamage,
+      delayReimburse:p.delayReimburse, damageReimburse:p.damageReimburse,
+      delayPenalty:p.delayPenalty, damageLoss:p.damageLoss
+    };
+    Object.entries(values).forEach(([id,value]) => {
+      const el = $(id);
+      if(document.activeElement !== el) el.value = value;
+    });
+  }
+
+  function bindParameterInputs(){
+    const ids = [
+      "ownFixed","ownRate","ownCapacity","ownExcessRate","ownOnTime","ownDamage",
+      "thirdRate","urgentSurcharge","thirdOnTime","thirdDamage",
+      "delayReimburse","damageReimburse","delayPenalty","damageLoss"
+    ];
+    ids.forEach(id => {
+      $(id).addEventListener("input", (e) => {
+        state.params[id] = n(e.target.value);
+        results = state.months.map(calculateMonth);
+        renderKpis();
+        renderRecommendation();
+        renderResultTable();
+        renderDetail(selectedIndex);
+        drawChart();
+        saveLocal();
+      });
+    });
+  }
+
+  function li(label, value, formula="", total=false){
+    return `<li${total ? ' class="total-row"' : ""}><div><span>${label}</span>${formula ? `<div class="formula">${formula}</div>` : ""}</div><strong>${currency(value)}</strong></li>`;
+  }
+
+  function renderDetail(index){
+    const r = results[index] || results[0];
+    if(!r) return;
+    $("detailMonthOwn").textContent = r.month.name;
+    $("detailMonthThird").textContent = r.month.name;
+    $("detailOwnStatus").textContent = r.best === "Própria" ? "Recomendada" : `+ ${currency(r.own.total-r.third.total)}`;
+    $("detailThirdStatus").textContent = r.best === "Terceirizada" ? "Recomendada" : `+ ${currency(r.third.total-r.own.total)}`;
+
+    const ownVariableFormula = state.mode === "spreadsheet"
+      ? `${number(r.month.km,3)} km × ${currency(state.params.ownRate)}`
+      : `mín.(${number(r.month.km,3)}; ${number(state.params.ownCapacity,3)}) km × ${currency(state.params.ownRate)}`;
+
+    $("ownCostList").innerHTML =
+      li("Custo fixo", r.own.fixed, "Valor mensal") +
+      li("Custo variável", r.own.variable, ownVariableFormula) +
+      li("Quilômetros excedentes", r.own.excess, `${number(r.own.excessKm,3)} km × ${currency(state.params.ownExcessRate)}`) +
+      li("Atrasos esperados", r.own.delay, `${number(r.own.lateDeliveries,6)} entregas × ${currency(state.params.delayPenalty)}`) +
+      li("Avarias esperadas", r.own.damage, `${number(r.own.damagedDeliveries,6)} entregas × ${currency(state.params.damageLoss)}`) +
+      li("Custo total", r.own.total, "", true);
+
+    $("thirdCostList").innerHTML =
+      li("Custo básico", r.third.basic, `${number(r.month.km,3)} km × ${currency(state.params.thirdRate)}`) +
+      li("Adicional de urgência", r.third.urgency, `${number(r.third.urgentKm,6)} km urgentes × ${currency(state.params.thirdRate)} × ${pct(state.params.urgentSurcharge)}`) +
+      li("Atrasos líquidos", r.third.delay, `${number(r.third.lateDeliveries,6)} × ${currency(state.params.delayPenalty)} × parcela não ressarcida`) +
+      li("Avarias líquidas", r.third.damage, `${number(r.third.damagedDeliveries,6)} × ${currency(state.params.damageLoss)} × parcela não ressarcida`) +
+      li("Custo total", r.third.total, "", true);
+  }
+
+  function drawChart(){
+    const canvas = $("costChart");
+    const rect = canvas.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.max(320, Math.floor(rect.width * dpr));
+    canvas.height = Math.max(220, Math.floor(rect.height * dpr));
+    const ctx = canvas.getContext("2d");
+    ctx.scale(dpr,dpr);
+    const w = canvas.width / dpr, h = canvas.height / dpr;
+    ctx.clearRect(0,0,w,h);
+
+    const left = 64, right = 18, top = 18, bottom = 42;
+    const plotW = w-left-right, plotH = h-top-bottom;
+    const values = results.flatMap(r => [r.own.total,r.third.total]);
+    const minV = Math.min(...values,0);
+    const maxV = Math.max(...values,1);
+    const pad = (maxV-minV)*0.08 || 1;
+    const yMin = Math.max(0,minV-pad);
+    const yMax = maxV+pad;
+    const x = i => left + (results.length===1 ? plotW/2 : i*(plotW/(results.length-1)));
+    const y = v => top + (yMax-v)/(yMax-yMin)*plotH;
+
+    ctx.font = "11px Segoe UI, Arial";
+    ctx.strokeStyle = "#dfe6dc";
+    ctx.fillStyle = "#667085";
+    ctx.lineWidth = 1;
+    const ticks=5;
+    for(let i=0;i<=ticks;i++){
+      const val = yMin + (yMax-yMin)*(i/ticks);
+      const yy = y(val);
+      ctx.beginPath();ctx.moveTo(left,yy);ctx.lineTo(w-right,yy);ctx.stroke();
+      ctx.textAlign="right";ctx.textBaseline="middle";
+      ctx.fillText(new Intl.NumberFormat("pt-BR",{notation:"compact",maximumFractionDigits:1}).format(val),left-9,yy);
+    }
+    results.forEach((r,i)=>{
+      ctx.textAlign="center";ctx.textBaseline="top";
+      ctx.fillText(r.month.name.slice(0,3),x(i),h-bottom+12);
+    });
+
+    const ownColor = getComputedStyle(document.documentElement).getPropertyValue("--own").trim();
+    const thirdColor = getComputedStyle(document.documentElement).getPropertyValue("--third").trim();
+
+    function line(series,color){
+      ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.lineJoin="round";ctx.lineCap="round";
+      ctx.beginPath();
+      series.forEach((v,i)=>{ const xx=x(i),yy=y(v); i?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy); });
+      ctx.stroke();
+      series.forEach((v,i)=>{
+        ctx.beginPath();ctx.fillStyle="#fff";ctx.strokeStyle=color;ctx.lineWidth=2;
+        ctx.arc(x(i),y(v),4,0,Math.PI*2);ctx.fill();ctx.stroke();
+      });
+    }
+    line(results.map(r=>r.own.total),ownColor);
+    line(results.map(r=>r.third.total),thirdColor);
+  }
+
+  function renderModeNotice(){
+    if(state.mode === "spreadsheet"){
+      $("modeNotice").innerHTML = `<strong>Observação:</strong><span>No modo “Conforme a planilha enviada”, o custo de ${currency(state.params.ownRate)} é aplicado a todos os quilômetros e os quilômetros acima de ${number(state.params.ownCapacity,3)} recebem também o custo emergencial de ${currency(state.params.ownExcessRate)}.</span>`;
+    }else{
+      $("modeNotice").innerHTML = `<strong>Observação:</strong><span>No modo “Leitura literal do enunciado”, o custo variável de ${currency(state.params.ownRate)} é aplicado somente até ${number(state.params.ownCapacity,3)} km; acima disso, aplica-se apenas o custo emergencial de ${currency(state.params.ownExcessRate)} por km excedente.</span>`;
+    }
+  }
+
+  function exportCsv(){
+    const rows = [
+      ["Mês","Quilômetros","Entregas","Urgentes (%)","Frota própria","Terceirizada","Recomendação","Economia"]
+    ];
+    results.forEach(r => rows.push([
+      r.month.name,r.month.km,r.month.deliveries,r.month.urgent,
+      r.own.total,r.third.total,r.best,r.saving
+    ]));
+    rows.push([]);
+    rows.push(["Total anual","","","",
+      results.reduce((a,r)=>a+r.own.total,0),
+      results.reduce((a,r)=>a+r.third.total,0),
+      "Escolha mensal",
+      results.reduce((a,r)=>a+r.chosenCost,0)
+    ]);
+    const csv = "\uFEFF" + rows.map(row => row.map(v => `"${String(v ?? "").replace(/"/g,'""')}"`).join(";")).join("\n");
+    downloadBlob(csv,"resultado_transporte.csv","text/csv;charset=utf-8");
+  }
+
+  function exportJson(){
+    downloadBlob(JSON.stringify(state,null,2),"cenario_transporte.json","application/json");
+  }
+
+  function importJson(file){
+    const reader = new FileReader();
+    reader.onload = () => {
+      try{
+        const parsed = JSON.parse(reader.result);
+        if(!parsed.months || !parsed.params) throw new Error("Formato inválido");
+        state = normalizeState(parsed);
+        selectedIndex = 0;
+        $("calcMode").value = state.mode;
+        $("precision").value = String(state.precision);
+        calculateAll();
+      }catch(err){
+        alert("Não foi possível abrir o cenário. Verifique se o arquivo foi gerado por este painel.");
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function downloadBlob(content,filename,type){
+    const blob = new Blob([content],{type});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href=url;a.download=filename;
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),500);
+  }
+
+  function saveLocal(){
+    try{ localStorage.setItem("transportDashboardState",JSON.stringify(state)); }catch(e){}
+  }
+
+  function loadLocal(){
+    try{
+      const saved = localStorage.getItem("transportDashboardState");
+      if(saved){
+        const parsed = JSON.parse(saved);
+        if(parsed.months && parsed.params) {
+          state = normalizeState(parsed);
+        }
+      }
+    }catch(e){}
+  }
+
+  function reset(){
+    if(confirm("Restaurar todos os dados e parâmetros originais?")){
+      state = deepClone(DEFAULT_STATE);
+      selectedIndex = 0;
+      $("calcMode").value = state.mode;
+      $("precision").value = String(state.precision);
+      calculateAll();
+    }
+  }
+
+  function bindTabs(){
+    qsa(".tab").forEach(btn => {
+      btn.addEventListener("click",()=>{
+        qsa(".tab").forEach(b=>b.classList.remove("active"));
+        qsa(".tab-panel").forEach(p=>p.classList.remove("active"));
+        btn.classList.add("active");
+        $(`panel-${btn.dataset.tab}`).classList.add("active");
+        if(btn.dataset.tab === "overview") setTimeout(drawChart,50); if(["routes","fleet","carriers"].includes(btn.dataset.tab)) renderManagement();
+      });
+    });
+  }
+
+  function bindEvents(){
+    $("calcMode").addEventListener("change",(e)=>{state.mode=e.target.value;calculateAll();});
+    $("precision").addEventListener("change",(e)=>{state.precision=Number(e.target.value);renderAll();saveLocal();});
+    $("recalcBtn").addEventListener("click",calculateAll);
+    $("exportCsvBtn").addEventListener("click",exportCsv);
+    $("exportJsonBtn").addEventListener("click",exportJson);
+    $("importJsonBtn").addEventListener("click",()=>$("jsonFile").click());
+    $("jsonFile").addEventListener("change",(e)=>{if(e.target.files[0]) importJson(e.target.files[0]);e.target.value="";});
+    $("printBtn").addEventListener("click",()=>window.print());
+    $("resetBtn").addEventListener("click",reset);
+    window.addEventListener("resize",()=>requestAnimationFrame(drawChart));
+    bindTabs();
+    bindParameterInputs();
+    bindManagementEvents();
+    bindExcelImport();
+  }
+
+  loadLocal();
+  state=normalizeState(state);
+  normalizeManagementState();
+  renderRouteStops([]);
+  $("calcMode").value = state.mode || "spreadsheet";
+  $("precision").value = String(state.precision ?? 3);
+  bindEvents();
+  calculateAll();
+})();
+</script>
+</body>
+</html>
